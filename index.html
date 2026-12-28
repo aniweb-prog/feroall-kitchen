@@ -790,7 +790,6 @@ addEventListener('click',e=>{if(e.target.closest('input,select,textarea'))return
 (function(){
   const fl=document.getElementById('flames');for(let i=0;i<10;i++){const s=document.createElement('span');s.style.left=(i*10.5)+'%';s.style.animationDelay=(Math.random()*.2)+'s';s.style.height=(70+Math.random()*30)+'%';fl.appendChild(s)}
   const cv=document.getElementById('dosa'),c=cv.getContext('2d'),W=900,C=450;
-  const tawa=new Image();tawa.src='https://www.feroallcookware.com/wp-content/uploads/2023/04/1-13.webp';
   // pre-generate dosa texture spots
   const spots=[];for(let i=0;i<260;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*300;spots.push({x:C+Math.cos(a)*r,y:C+Math.sin(a)*r,r:3+Math.random()*12,k:Math.random()})}
   const steam=[];for(let i=0;i<14;i++)steam.push({x:C-160+Math.random()*320,y:C,ph:Math.random()*6,sp:.4+Math.random()*.6,life:Math.random()});
@@ -803,8 +802,13 @@ addEventListener('click',e=>{if(e.target.closest('input,select,textarea'))return
     c.clearRect(0,0,W,W);
     // tawa base (photo if loaded, else drawn iron)
     c.save();c.beginPath();c.arc(C,C,400,0,Math.PI*2);c.clip();
-    if(tawa.complete&&tawa.naturalWidth){c.drawImage(tawa,C-430,C-430,860,860);c.fillStyle='rgba(20,16,14,.35)';c.fillRect(0,0,W,W)}
-    else{const g=c.createRadialGradient(C-80,C-90,40,C,C,400);g.addColorStop(0,'#3d3733');g.addColorStop(1,'#141110');c.fillStyle=g;c.fillRect(0,0,W,W)}
+    { // top-down cast iron tawa
+      const g=c.createRadialGradient(C-110,C-120,30,C,C,400);g.addColorStop(0,'#4a433d');g.addColorStop(.55,'#2a2521');g.addColorStop(1,'#141110');c.fillStyle=g;c.fillRect(0,0,W,W);
+      if(!window.__grain){const o=document.createElement('canvas');o.width=o.height=900;const x=o.getContext('2d');for(let i=0;i<9000;i++){x.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()*.05})`;x.fillRect(Math.random()*900,Math.random()*900,1.6,1.6)}window.__grain=o}
+      c.drawImage(window.__grain,0,0);
+      c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=2;for(let r=60;r<400;r+=26){c.beginPath();c.arc(C,C,r,0,Math.PI*2);c.stroke()}
+      const sh=c.createLinearGradient(C-300,C-300,C+200,C+200);sh.addColorStop(0,'rgba(255,255,255,.10)');sh.addColorStop(.4,'rgba(255,255,255,0)');c.fillStyle=sh;c.fillRect(0,0,W,W);
+    }
     // heat glow from below
     const heat=Math.min(1,prog*2.2);
     const hg=c.createRadialGradient(C,C+40,20,C,C,420);hg.addColorStop(0,`rgba(255,106,43,${.22*heat})`);hg.addColorStop(1,'rgba(255,106,43,0)');c.fillStyle=hg;c.fillRect(0,0,W,W);
